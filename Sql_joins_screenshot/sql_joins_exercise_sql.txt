@@ -1,0 +1,137 @@
+-- ============================================
+-- BrightLearn SQL Joins Exercise
+-- Student: Moratuoa
+-- Environment: Databricks SQL
+-- Schema: sql_joins
+-- ============================================
+
+USE sql_joins;
+
+-- ============================================
+-- PART A: INNER JOIN
+-- Returns only rows where both sides match
+-- ============================================
+
+-- Q1: Users with subscriptions
+SELECT A.user_id, A.user_name, B.subscription_id, B.start_date
+FROM users AS A
+INNER JOIN subscriptions AS B ON A.user_id = B.user_id;
+
+-- Q2: Subscriptions with plan details
+SELECT A.subscription_id, A.user_id, B.plan_name, B.monthly_price
+FROM subscriptions AS A
+INNER JOIN plans AS B ON A.plan_id = B.plan_id;
+
+-- Q3: Viewing sessions with matching show
+SELECT A.session_id, A.user_id, B.show_title, B.genre, A.watch_minutes
+FROM viewing_sessions AS A
+INNER JOIN shows AS B ON A.show_id = B.show_id;
+
+-- Q4: Sessions with matching user
+SELECT B.user_name, B.country, A.session_id, A.show_id, A.watch_minutes
+FROM viewing_sessions AS A
+INNER JOIN users AS B ON A.user_id = B.user_id;
+
+-- Q5: Users with subscription AND valid plan
+SELECT A.user_name, A.country, C.plan_name, C.monthly_price, B.start_date
+FROM users AS A
+INNER JOIN subscriptions AS B ON A.user_id = B.user_id
+INNER JOIN plans AS C ON B.plan_id = C.plan_id;
+
+-- ============================================
+-- PART B: LEFT JOIN
+-- Keeps ALL rows from left table
+-- NULL appears where no match on right side
+-- ============================================
+
+-- Q6: Every user + any subscriptions
+SELECT A.user_id, A.user_name, B.subscription_id, B.start_date
+FROM users AS A
+LEFT JOIN subscriptions AS B ON A.user_id = B.user_id;
+
+-- Q7: Every plan + subscriptions on it
+SELECT A.plan_id, A.plan_name, B.subscription_id, B.user_id
+FROM plans AS A
+LEFT JOIN subscriptions AS B ON A.plan_id = B.plan_id;
+
+-- Q8: Every show + viewing sessions
+SELECT A.show_id, A.show_title, B.session_id, B.watch_minutes
+FROM shows AS A
+LEFT JOIN viewing_sessions AS B ON A.show_id = B.show_id;
+
+-- Q9: Every session + user who watched
+SELECT A.session_id, A.show_id, A.watch_minutes, B.user_id, B.user_name
+FROM viewing_sessions AS A
+LEFT JOIN users AS B ON A.user_id = B.user_id;
+
+-- Q10: Every user + plan they are on
+SELECT A.user_name, A.country, C.plan_name, C.monthly_price
+FROM users AS A
+LEFT JOIN subscriptions AS B ON A.user_id = B.user_id
+LEFT JOIN plans AS C ON B.plan_id = C.plan_id;
+
+-- ============================================
+-- PART C: FULL OUTER JOIN
+-- Keeps ALL rows from BOTH tables
+-- NULL appears on either side where no match
+-- ============================================
+
+-- Q11: Every user + every subscription
+SELECT A.user_id, A.user_name, B.subscription_id, B.start_date
+FROM users AS A
+FULL OUTER JOIN subscriptions AS B ON A.user_id = B.user_id;
+
+-- Q12: Every plan + every subscription
+SELECT A.plan_id, A.plan_name, B.subscription_id, B.user_id
+FROM plans AS A
+FULL OUTER JOIN subscriptions AS B ON A.plan_id = B.plan_id;
+
+-- Q13: Every show + every session
+SELECT A.show_id, A.show_title, B.session_id, B.watch_minutes
+FROM shows AS A
+FULL OUTER JOIN viewing_sessions AS B ON A.show_id = B.show_id;
+
+-- Q14: Every user + every session
+SELECT A.user_id, A.user_name, B.session_id, B.show_id, B.watch_minutes
+FROM users AS A
+FULL OUTER JOIN viewing_sessions AS B ON A.user_id = B.user_id;
+
+-- Q15: Every user + subscription + plan
+SELECT A.user_id, A.user_name, B.subscription_id, C.plan_id, C.plan_name
+FROM users AS A
+FULL OUTER JOIN subscriptions AS B ON A.user_id = B.user_id
+FULL OUTER JOIN plans AS C ON B.plan_id = C.plan_id;
+
+-- ============================================
+-- BONUS QUESTIONS
+-- ============================================
+
+-- Bonus 1: Users with no subscription
+SELECT A.user_id, A.user_name
+FROM users AS A
+LEFT JOIN subscriptions AS B ON A.user_id = B.user_id
+WHERE B.subscription_id IS NULL;
+
+-- Bonus 2: Subscriptions referencing users that don't exist
+SELECT A.subscription_id, A.user_id
+FROM subscriptions AS A
+LEFT JOIN users AS B ON A.user_id = B.user_id
+WHERE B.user_id IS NULL;
+
+-- Bonus 3: Shows never watched
+SELECT A.show_id, A.show_title
+FROM shows AS A
+LEFT JOIN viewing_sessions AS B ON A.show_id = B.show_id
+WHERE B.session_id IS NULL;
+
+-- Bonus 4: Sessions referencing shows that don't exist
+SELECT A.session_id, A.show_id
+FROM viewing_sessions AS A
+LEFT JOIN shows AS B ON A.show_id = B.show_id
+WHERE B.show_id IS NULL;
+
+-- Bonus 5: Plans with no subscribers
+SELECT A.plan_id, A.plan_name
+FROM plans AS A
+LEFT JOIN subscriptions AS B ON A.plan_id = B.plan_id
+WHERE B.subscription_id IS NULL;
